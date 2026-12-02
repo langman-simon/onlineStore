@@ -2,7 +2,7 @@ package com.hyperion.controller;
 
 import com.hyperion.model.Product;
 import com.hyperion.service.CatalogueService;
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import com.hyperion.service.PromotionService;
 import com.hyperion.cart.Cart;
 import jakarta.servlet.http.HttpSession;
@@ -27,12 +27,12 @@ public class CartController {
 
     private final CatalogueService catalogueService;
     private final PromotionService promotionService;
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
 
     public CartController(
             CatalogueService catalogueService,
             PromotionService promotionService,
-            GlobalBannerService globalBannerService
+            GlobalBannerServiceImpl globalBannerService
     ) {
         this.catalogueService = catalogueService;
         this.promotionService = promotionService;

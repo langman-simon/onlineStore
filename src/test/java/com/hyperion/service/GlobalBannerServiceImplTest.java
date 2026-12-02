@@ -12,7 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class GlobalBannerServiceTest {
+class GlobalBannerServiceImplTest {
 
     private MessageSource messageSource;
     private HttpSession session;
@@ -22,7 +22,7 @@ class GlobalBannerServiceTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         session = mock(HttpSession.class);
-        bannerService = new GlobalBannerService(messageSource);
+        bannerService = new GlobalBannerServiceImpl(messageSource);
     }
 
     @Test

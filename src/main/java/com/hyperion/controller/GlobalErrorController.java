@@ -1,6 +1,6 @@
 package com.hyperion.controller;
 
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -15,10 +15,10 @@ public class GlobalErrorController implements ErrorController {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalErrorController.class);
 
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
 
     public GlobalErrorController(
-            GlobalBannerService globalBannerService
+            GlobalBannerServiceImpl globalBannerService
     ) {
         this.globalBannerService = globalBannerService;
     }

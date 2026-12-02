@@ -1,6 +1,6 @@
 package com.hyperion.configuration;
 
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,10 +15,10 @@ import java.nio.charset.StandardCharsets;
 @Component
 public class LoginFailureHandler implements AuthenticationFailureHandler {
 
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
 
     public LoginFailureHandler(
-            GlobalBannerService globalBannerService
+            GlobalBannerServiceImpl globalBannerService
     ) {
         this.globalBannerService = globalBannerService;
     }

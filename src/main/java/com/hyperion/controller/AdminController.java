@@ -4,7 +4,7 @@ import com.hyperion.model.Category;
 import com.hyperion.model.Promotion;
 import com.hyperion.model.Product;
 import com.hyperion.service.CatalogueService;
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import com.hyperion.service.ImageStorageServiceImpl;
 import com.hyperion.service.PromotionService;
 import jakarta.servlet.http.HttpSession;
@@ -30,13 +30,13 @@ public class AdminController {
     private final CatalogueService catalogueService;
     private final ImageStorageServiceImpl imageStorageService;
     private final PromotionService promotionService;
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
 
     public AdminController(
             CatalogueService catalogueService,
             ImageStorageServiceImpl imageStorageService,
             PromotionService promotionService,
-            GlobalBannerService globalBannerService
+            GlobalBannerServiceImpl globalBannerService
     ) {
         this.catalogueService = catalogueService;
         this.imageStorageService = imageStorageService;

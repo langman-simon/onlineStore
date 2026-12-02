@@ -3,7 +3,7 @@ package com.hyperion.controller;
 import com.hyperion.cart.Cart;
 import com.hyperion.model.Order;
 import com.hyperion.model.User;
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import com.hyperion.service.OrderServiceImpl;
 import com.hyperion.service.PromotionService;
 import com.hyperion.service.UserService;
@@ -32,7 +32,7 @@ public class OrderController {
     private final OrderServiceImpl orderServiceImpl;
     private final UserService userService;
     private final PromotionService promotionService;
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
 
     @Value("${paypal.sandbox-url}")
     private String paypalSandboxUrl;
@@ -50,7 +50,7 @@ public class OrderController {
             OrderServiceImpl orderServiceImpl,
             UserService userService,
             PromotionService promotionService,
-            GlobalBannerService globalBannerService
+            GlobalBannerServiceImpl globalBannerService
     ) {
         this.orderServiceImpl = orderServiceImpl;
         this.userService = userService;

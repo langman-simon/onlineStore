@@ -2,7 +2,7 @@ package com.hyperion.controller;
 
 import com.hyperion.dto.ProfileForm;
 import com.hyperion.model.User;
-import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.GlobalBannerServiceImpl;
 import com.hyperion.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,12 +24,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class ProfileController {
 
     private final UserService userService;
-    private final GlobalBannerService globalBannerService;
+    private final GlobalBannerServiceImpl globalBannerService;
     private final SecurityContextRepository securityContextRepository;
 
     public ProfileController(
             UserService userService,
-            GlobalBannerService globalBannerService,
+            GlobalBannerServiceImpl globalBannerService,
             SecurityContextRepository securityContextRepository
     ) {
         this.userService = userService;
