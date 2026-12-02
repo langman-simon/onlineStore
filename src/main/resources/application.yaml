@@ -3,9 +3,9 @@ spring:
     name: Hyperion
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/hyperion
-    username: postgres
-    password: mdp
+    url: jdbc:postgresql://localhost:${DB_PORT}/hyperion
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -14,7 +14,7 @@ spring:
     defer-datasource-initialization: true
 
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
 
   sql:
     init:
@@ -41,3 +41,13 @@ paypal:
   seller-email: sb-h943ag52349284@business.example.com
   client-id: AZ3M0eBXJYOiQBviuSBMj
   currency: EUR
+
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      - 'POSTGRES_DB=voisinator_spring_database'
+      - 'POSTGRES_PASSWORD=mdp'
+      - 'POSTGRES_USER=user'
+    ports:
+      - '5432:5432'

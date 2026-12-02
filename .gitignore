@@ -34,3 +34,5 @@ build/
 ### GRADLE ###
 build/
 .gradle/
+
+.env
