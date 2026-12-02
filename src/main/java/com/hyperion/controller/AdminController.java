@@ -18,6 +18,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.hyperion.dto.AdminProductForm;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -53,6 +58,7 @@ public class AdminController {
         model.addAttribute("categories", catalogueService.findAllCategories());
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("promotions", promotionService.findAll());
+        model.addAttribute("productForm", new AdminProductForm());
         model.addAttribute("titleKey", "page.admin");
 
         return "admin/admin";
@@ -61,27 +67,35 @@ public class AdminController {
 
     @PostMapping("/products/add")
     public String addProduct(
-            @RequestParam String name,
-            @RequestParam String description,
-            @RequestParam BigDecimal price,
-            @RequestParam int stock,
-            @RequestParam String reference,
-            @RequestParam String manufacturer,
-            @RequestParam Long categoryId,
-            @RequestParam(required = false) MultipartFile image,
+            @Valid @ModelAttribute("productForm") AdminProductForm form,
+            BindingResult errors,
+            Model model,
             HttpSession session
     ) {
-        try {
-            validateProductData(
-                    name,
-                    description,
-                    price,
-                    stock,
-                    reference,
-                    manufacturer
+        if (errors.hasErrors()) {
+            model.addAttribute(
+                    "products",
+                    catalogueService.findProducts(null)
+            );
+            model.addAttribute(
+                    "categories",
+                    catalogueService.findAllCategories()
+            );
+            model.addAttribute(
+                    "promotions",
+                    promotionService.findAll()
+            );
+            model.addAttribute(
+                    "titleKey",
+                    "page.admin"
             );
 
-            String normalizedReference = reference.trim();
+            return "admin/admin";
+        }
+
+        try {
+            String normalizedReference =
+                    form.getReference().trim();
 
             if (catalogueService
                     .findProductByReference(normalizedReference)
@@ -92,21 +106,29 @@ public class AdminController {
                 );
             }
 
-            Category category = findCategory(categoryId);
+            Category category =
+                    findCategory(form.getCategoryId());
 
             String imageUrl =
-                    image == null || image.isEmpty()
+                    form.getImage() == null
+                            || form.getImage().isEmpty()
                             ? null
-                            : imageStorageService.saveProductImage(image);
+                            : imageStorageService.saveProductImage(
+                            form.getImage()
+                    );
 
             Product product = new Product();
 
-            product.setName(name.trim());
-            product.setDescription(description.trim());
-            product.setPrice(price);
-            product.setStock(stock);
+            product.setName(form.getName().trim());
+            product.setDescription(
+                    form.getDescription().trim()
+            );
+            product.setPrice(form.getPrice());
+            product.setStock(form.getStock());
             product.setReference(normalizedReference);
-            product.setManufacturer(manufacturer.trim());
+            product.setManufacturer(
+                    form.getManufacturer().trim()
+            );
             product.setCategory(category);
             product.setImageUrl(imageUrl);
 
@@ -124,7 +146,6 @@ public class AdminController {
                     session,
                     exception.getMessage()
             );
-
         }
 
         return "redirect:/admin";
@@ -144,15 +165,6 @@ public class AdminController {
             HttpSession session
     ) {
         try {
-            validateProductData(
-                    name,
-                    description,
-                    price,
-                    stock,
-                    reference,
-                    manufacturer
-            );
-
             Product product = findProduct(productId);
             Category category = findCategory(categoryId);
 
