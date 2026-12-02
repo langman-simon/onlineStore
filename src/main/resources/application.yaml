@@ -3,9 +3,9 @@ spring:
     name: Hyperion
 
   datasource:
-    url: jdbc:postgresql://localhost:${DB_PORT}/hyperion
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5432/hyperion
+    username: postgres
+    password: mdp
     driver-class-name: org.postgresql.Driver
 
   jpa:
