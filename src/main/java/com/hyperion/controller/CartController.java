@@ -39,10 +39,6 @@ public class CartController {
         this.globalBannerService = globalBannerService;
     }
 
-    @ModelAttribute(CART)
-    public Cart initCart(){
-        return new Cart();
-    }
 
     @PostMapping("/cart/add/{productId}")
     public String addToCart(

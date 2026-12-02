@@ -1,6 +1,6 @@
 package com.hyperion.controller;
 
-import com.hyperion.session.SessionCart;
+import com.hyperion.cart.Cart;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,15 +13,14 @@ public class GlobalModelAttributes {
     private static final String BANNER_MESSAGE = "globalBannerMessage";
     private static final String BANNER_TYPE = "globalBannerType";
 
-    private final SessionCart sessionCart;
-
-    public GlobalModelAttributes(SessionCart sessionCart) {
-        this.sessionCart = sessionCart;
-    }
-
-    @ModelAttribute("sessionCart")
-    public SessionCart sessionCart() {
-        return sessionCart;
+    @ModelAttribute(CartController.CART)
+    public Cart initCart(HttpSession session) {
+        Cart cart = (Cart) session.getAttribute(CartController.CART);
+        if (cart == null) {
+            cart = new Cart();
+            session.setAttribute(CartController.CART, cart);
+        }
+        return cart;
     }
 
     @ModelAttribute("frUrl")
