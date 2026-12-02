@@ -1,6 +1,6 @@
 package com.hyperion.controller;
 
-import com.hyperion.service.PayPalIpnService;
+import com.hyperion.service.PayPalIpnServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,9 +13,9 @@ import java.io.IOException;
 @Controller
 public class PaymentController {
 
-    private final PayPalIpnService payPalIpnService;
+    private final PayPalIpnServiceImpl payPalIpnService;
 
-    public PaymentController(PayPalIpnService payPalIpnService) {
+    public PaymentController(PayPalIpnServiceImpl payPalIpnService) {
         this.payPalIpnService = payPalIpnService;
     }
 

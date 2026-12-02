@@ -14,7 +14,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-class PayPalIpnServiceTest {
+class PayPalIpnServiceImplTest {
 
     private OrderServiceImpl orderServiceImpl;
     private PayPalIpnService payPalIpnService;
@@ -39,7 +39,7 @@ class PayPalIpnServiceTest {
 
         server.start();
 
-        payPalIpnService = new PayPalIpnService(
+        payPalIpnService = new PayPalIpnServiceImpl(
                 orderServiceImpl,
                 "http://localhost:"
                         + server.getAddress().getPort()
