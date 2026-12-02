@@ -16,14 +16,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 class PayPalIpnServiceTest {
 
-    private OrderService orderService;
+    private OrderServiceImpl orderServiceImpl;
     private PayPalIpnService payPalIpnService;
     private HttpServer server;
     private String paypalResponse;
 
     @BeforeEach
     void setUp() throws IOException {
-        orderService = mock(OrderService.class);
+        orderServiceImpl = mock(OrderServiceImpl.class);
         paypalResponse = "VERIFIED";
 
         server = HttpServer.create(new InetSocketAddress(0), 0);
@@ -40,7 +40,7 @@ class PayPalIpnServiceTest {
         server.start();
 
         payPalIpnService = new PayPalIpnService(
-                orderService,
+                orderServiceImpl,
                 "http://localhost:"
                         + server.getAddress().getPort()
                         + "/paypal",
@@ -58,14 +58,14 @@ class PayPalIpnServiceTest {
     void shouldIgnoreNullBody() throws Exception {
         payPalIpnService.process(null);
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
     void shouldIgnoreEmptyBody() throws Exception {
         payPalIpnService.process(new byte[0]);
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
@@ -74,7 +74,7 @@ class PayPalIpnServiceTest {
 
         payPalIpnService.process(validPayload());
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
@@ -89,7 +89,7 @@ class PayPalIpnServiceTest {
                 payload.getBytes(StandardCharsets.UTF_8)
         );
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
@@ -104,7 +104,7 @@ class PayPalIpnServiceTest {
                 payload.getBytes(StandardCharsets.UTF_8)
         );
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
@@ -119,14 +119,14 @@ class PayPalIpnServiceTest {
                 payload.getBytes(StandardCharsets.UTF_8)
         );
 
-        verifyNoInteractions(orderService);
+        verifyNoInteractions(orderServiceImpl);
     }
 
     @Test
     void shouldValidateCompletedPayment() throws Exception {
         payPalIpnService.process(validPayload());
 
-        verify(orderService).validatePayment(
+        verify(orderServiceImpl).validatePayment(
                 42L,
                 new BigDecimal("100.00"),
                 "PAYPAL-123"

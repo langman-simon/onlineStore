@@ -4,7 +4,7 @@ import com.hyperion.cart.Cart;
 import com.hyperion.model.Order;
 import com.hyperion.model.User;
 import com.hyperion.service.GlobalBannerService;
-import com.hyperion.service.OrderService;
+import com.hyperion.service.OrderServiceImpl;
 import com.hyperion.service.PromotionService;
 import com.hyperion.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -29,7 +29,7 @@ import java.util.Optional;
 @SessionAttributes(CartController.CART)
 public class OrderController {
 
-    private final OrderService orderService;
+    private final OrderServiceImpl orderServiceImpl;
     private final UserService userService;
     private final PromotionService promotionService;
     private final GlobalBannerService globalBannerService;
@@ -47,12 +47,12 @@ public class OrderController {
     private String baseUrl;
 
     public OrderController(
-            OrderService orderService,
+            OrderServiceImpl orderServiceImpl,
             UserService userService,
             PromotionService promotionService,
             GlobalBannerService globalBannerService
     ) {
-        this.orderService = orderService;
+        this.orderServiceImpl = orderServiceImpl;
         this.userService = userService;
         this.promotionService = promotionService;
         this.globalBannerService = globalBannerService;
@@ -141,7 +141,7 @@ public class OrderController {
                             )
                     );
 
-            Order order = orderService.validateOrder(
+            Order order = orderServiceImpl.validateOrder(
                     cart,
                     user,
                     isAuthenticated(authentication)
@@ -256,7 +256,7 @@ public class OrderController {
             Model model
     ) {
         List<Order> orders =
-                orderService.findOrdersForUser(
+                orderServiceImpl.findOrdersForUser(
                         authentication.getName()
                 );
 
@@ -272,7 +272,7 @@ public class OrderController {
             HttpSession session
     ) {
         try {
-            orderService.cancelOrder(
+            orderServiceImpl.cancelOrder(
                     id,
                     authentication.getName()
             );
@@ -296,7 +296,7 @@ public class OrderController {
             Long id,
             Authentication authentication
     ) {
-        return orderService.findOrderForUser(
+        return orderServiceImpl.findOrderForUser(
                 id,
                 authentication.getName()
         );

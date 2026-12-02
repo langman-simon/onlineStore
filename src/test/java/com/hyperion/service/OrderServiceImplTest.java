@@ -21,7 +21,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class OrderServiceTest {
+class OrderServiceImplTest {
 
     private ProductDataAccess productDataAccess;
     private OrderDataAccess orderDataAccess;
@@ -33,7 +33,7 @@ class OrderServiceTest {
         productDataAccess = mock(ProductDataAccess.class);
         orderDataAccess = mock(OrderDataAccess.class);
         promotionService = mock(PromotionService.class);
-        orderService = new OrderService(
+        orderService = new OrderServiceImpl(
                 productDataAccess,
                 orderDataAccess,
                 promotionService

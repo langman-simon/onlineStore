@@ -23,19 +23,19 @@ public class PayPalIpnService {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(PayPalIpnService.class);
 
-    private final OrderService orderService;
+    private final OrderServiceImpl orderServiceImpl;
     private final HttpClient httpClient;
     private final URI verificationUri;
     private final String sellerEmail;
     private final String currency;
 
     public PayPalIpnService(
-            OrderService orderService,
+            OrderServiceImpl orderServiceImpl,
             @Value("${paypal.ipn-verification-url}") String verificationUrl,
             @Value("${paypal.seller-email}") String sellerEmail,
             @Value("${paypal.currency}") String currency
     ) {
-        this.orderService = orderService;
+        this.orderServiceImpl = orderServiceImpl;
         this.verificationUri = URI.create(verificationUrl);
         this.sellerEmail = sellerEmail;
         this.currency = currency;
@@ -95,7 +95,7 @@ public class PayPalIpnService {
             Long orderId = Long.valueOf(orderIdValue);
             BigDecimal paidAmount = new BigDecimal(paidAmountValue);
 
-            orderService.validatePayment(
+            orderServiceImpl.validatePayment(
                     orderId,
                     paidAmount,
                     reference
