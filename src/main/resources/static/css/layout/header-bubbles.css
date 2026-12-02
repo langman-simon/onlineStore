@@ -24,9 +24,24 @@
     right: 1.5rem;
     z-index: 50;
 
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
     overflow: visible;
 
     transform: translateY(-50%);
+}
+
+.header-greeting{
+    white-space: nowrap;
+    color: var(--gold);
+    transition: opacity 0.2s ease-in-out;
+}
+
+.header-user:has(.hover-menu:hover) .header-greeting,
+.header-user:has(.hover-menu:focus-within) .header-greeting {
+    display: none;
 }
 
 /* =========================================================

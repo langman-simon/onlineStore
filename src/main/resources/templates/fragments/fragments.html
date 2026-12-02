@@ -51,6 +51,11 @@
 
         <div class="header-user">
 
+            <span class="header-greeting"
+                  sec:authorize="isAuthenticated()"
+                  th:text="#{header.greeting(${#authentication.name})}">
+            </span>
+
             <div sec:authorize="isAnonymous()" class="hover-menu">
                 <span class="user-avatar user-avatar--anonymous" aria-hidden="true">?</span>
                 <div class="hover-menu__content user-dropdown">
