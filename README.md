@@ -1,4 +1,4 @@
-# Hyperion – boutique airsoft (TEB3005-NI)
+# Hyperion – boutique airsoft (TEB3005)
 
 1. Lancer Docker Desktop, puis : `docker compose up -d`
 2. Ouvrir le projet dans IntelliJ (Java 26) et recharger Gradle 

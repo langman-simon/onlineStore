@@ -4,7 +4,7 @@ import com.hyperion.model.Product;
 import com.hyperion.service.CatalogueService;
 import com.hyperion.service.GlobalBannerService;
 import com.hyperion.service.PromotionService;
-import com.hyperion.session.SessionCart;
+import com.hyperion.cart.Cart;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -14,33 +14,41 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import java.math.BigDecimal;
 import java.util.Optional;
 
 @Controller
+@SessionAttributes(CartController.CART)
 public class CartController {
 
-    private final SessionCart sessionCart;
+    public static final String CART = "cart";
+
     private final CatalogueService catalogueService;
     private final PromotionService promotionService;
     private final GlobalBannerService globalBannerService;
 
     public CartController(
-            SessionCart sessionCart,
             CatalogueService catalogueService,
             PromotionService promotionService,
             GlobalBannerService globalBannerService
     ) {
-        this.sessionCart = sessionCart;
         this.catalogueService = catalogueService;
         this.promotionService = promotionService;
         this.globalBannerService = globalBannerService;
+    }
+
+    @ModelAttribute(CART)
+    public Cart initCart(){
+        return new Cart();
     }
 
     @PostMapping("/cart/add/{productId}")
     public String addToCart(
             @PathVariable Long productId,
             @RequestParam(defaultValue = "1") int quantity,
+            @ModelAttribute(CART) Cart cart,
             HttpSession session
     ) {
         Optional<Product> productOpt =
@@ -76,7 +84,7 @@ public class CartController {
         }
 
         try {
-            sessionCart.getCart().addProduct(
+            cart.addProduct(
                     product,
                     quantity
             );
@@ -100,14 +108,15 @@ public class CartController {
 
     @GetMapping("/cart")
     public String showCart(
+            @ModelAttribute(CART) Cart cart,
             Model model,
             Authentication authentication
     ) {
         boolean authenticated = isAuthenticated(authentication);
 
-        var cartItems = sessionCart.getCart().getItems();
+        var cartItems = cart.getItems();
 
-        BigDecimal originalPrice = sessionCart.getCart().getTotalPrice();
+        BigDecimal originalPrice = cart.getTotalPrice();
         BigDecimal discountAmount = promotionService.calculateDiscount(cartItems, authenticated);
         String discountLabel = promotionService.getAppliedDiscountLabel(cartItems, authenticated);
         BigDecimal finalPrice = promotionService.calculateFinalPrice(cartItems, authenticated);
@@ -116,7 +125,6 @@ public class CartController {
         BigDecimal deliveryFee = freeDelivery ? BigDecimal.ZERO : standardDeliveryFee;
 
         model.addAttribute("titleKey", "page.cart");
-        model.addAttribute("cart", sessionCart.getCart());
         model.addAttribute("originalPrice", originalPrice);
         model.addAttribute("discountAmount", discountAmount);
         model.addAttribute("discountLabel", discountLabel);
@@ -156,10 +164,11 @@ public class CartController {
     @PostMapping("/cart/remove/{productId}")
     public String removeFromCart(
             @PathVariable Long productId,
+            @ModelAttribute(CART) Cart cart,
             HttpSession session
     ) {
         try {
-            sessionCart.getCart().removeProduct(productId);
+            cart.removeProduct(productId);
 
             globalBannerService.success(
                     session,
@@ -180,6 +189,7 @@ public class CartController {
     public String updateQuantity(
             @PathVariable Long productId,
             @RequestParam int quantity,
+            @ModelAttribute(CART) Cart cart,
             HttpSession session
     ) {
         Optional<Product> productOpt =
@@ -213,7 +223,7 @@ public class CartController {
         }
 
         try {
-            sessionCart.getCart().updateQuantity(
+            cart.updateQuantity(
                     productId,
                     quantity
             );
@@ -234,8 +244,12 @@ public class CartController {
     }
 
     @PostMapping("/cart/clear")
-    public String clearCart(HttpSession session) {
-        sessionCart.getCart().clear();
+    public String clearCart(
+            @ModelAttribute(CART) Cart cart,
+            HttpSession session
+            ) {
+
+        cart.clear();
 
         globalBannerService.success(
                 session,
