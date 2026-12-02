@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class ImageStorageServiceTest {
+class ImageStorageServiceImplTest {
 
     @TempDir
     Path tempDir;
@@ -19,7 +19,7 @@ class ImageStorageServiceTest {
 
     @BeforeEach
     void setUp() {
-        imageStorageService = new ImageStorageService(tempDir);
+        imageStorageService = new ImageStorageServiceImpl(tempDir);
     }
 
     @Test
