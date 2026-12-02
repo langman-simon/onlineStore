@@ -7,13 +7,14 @@ import com.hyperion.service.GlobalBannerService;
 import com.hyperion.service.OrderService;
 import com.hyperion.service.PromotionService;
 import com.hyperion.service.UserService;
-import com.hyperion.session.SessionCart;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,10 +26,10 @@ import java.util.Optional;
 
 @Controller
 @RequestMapping("/order")
+@SessionAttributes(CartController.CART)
 public class OrderController {
 
     private final OrderService orderService;
-    private final SessionCart sessionCart;
     private final UserService userService;
     private final PromotionService promotionService;
     private final GlobalBannerService globalBannerService;
@@ -47,13 +48,11 @@ public class OrderController {
 
     public OrderController(
             OrderService orderService,
-            SessionCart sessionCart,
             UserService userService,
             PromotionService promotionService,
             GlobalBannerService globalBannerService
     ) {
         this.orderService = orderService;
-        this.sessionCart = sessionCart;
         this.userService = userService;
         this.promotionService = promotionService;
         this.globalBannerService = globalBannerService;
@@ -63,9 +62,10 @@ public class OrderController {
     public String checkout(
             Authentication authentication,
             Model model,
-            HttpSession session
+            HttpSession session,
+            @ModelAttribute(CartController.CART) Cart cart
     ) {
-        Cart cart = sessionCart.getCart();
+        model.addAttribute("cart", cart);
 
         if (cart == null || cart.getItems().isEmpty()) {
             globalBannerService.warning(
@@ -129,7 +129,8 @@ public class OrderController {
     @PostMapping("/confirm")
     public String confirmOrder(
             Authentication authentication,
-            HttpSession session
+            HttpSession session,
+            @ModelAttribute(CartController.CART) Cart cart
     ) {
         try {
             User user = userService
@@ -141,7 +142,7 @@ public class OrderController {
                     );
 
             Order order = orderService.validateOrder(
-                    sessionCart.getCart(),
+                    cart,
                     user,
                     isAuthenticated(authentication)
             );
