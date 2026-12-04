@@ -25,6 +25,7 @@
 
                     <form method="post"
                           th:action="@{/admin/products/add}"
+                          th:object="${productForm}"
                           enctype="multipart/form-data"
                           class="admin-product-form form--light">
 
@@ -32,49 +33,56 @@
 
                             <div class="form-group">
                                 <label for="addName" th:text="#{common.name}">Nom</label>
-                                <input type="text" id="addName" name="name" maxlength="150" required>
+                                <input type="text" id="addName" th:value="*{name}" maxlength="150" required>
+                                <span class="error" th:errors="*{name}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addReference" th:text="#{common.reference}">Référence</label>
-                                <input type="text" id="addReference" name="reference" maxlength="100"
-                                       placeholder="HYP-020" required>
+                                <input type="text" id="addReference" th:value="*{reference}" maxlength="100" placeholder="HYP-020" required>
+                                <span class="error" th:errors="*{reference}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addManufacturer" th:text="#{common.manufacturer}">Fabricant</label>
-                                <input type="text" id="addManufacturer" name="manufacturer" maxlength="100" required>
+                                <input type="text" id="addManufacturer" th:value="*{manufacturer}" maxlength="100" required>
+                                <span class="error" th:errors="*{manufacturer}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addCategoryId" th:text="#{common.category}">Catégorie</label>
-                                <select id="addCategoryId" name="categoryId" required>
+                                <select id="addCategoryId" th:value="*{categoryId}" required>
                                     <option value="" disabled selected th:text="#{admin.chooseCategory}">Choisir</option>
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
                                             th:text="#{${category.name}}">Catégorie</option>
                                 </select>
+                                <span class="error" th:errors="*{categoryId}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addPrice" th:text="#{common.price}">Prix</label>
-                                <input type="number" id="addPrice" name="price" min="0" step="0.01" required>
+                                <input type="number" id="addPrice" th:value="*{price}" min="0" step="0.01" required>
+                                <span class="error" th:errors="*{price}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addStock" th:text="#{common.stock}">Stock</label>
-                                <input type="number" id="addStock" name="stock" min="0" required>
+                                <input type="number" id="addStock" th:value="*{stock}" min="0" required>
+                                <span class="error" th:errors="*{stock}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full">
                                 <label for="addDescription" th:text="#{common.description}">Description</label>
-                                <textarea id="addDescription" name="description" rows="5" maxlength="1000" required></textarea>
+                                <textarea id="addDescription" th:value="*{description}" rows="5" maxlength="1000" required></textarea>
+                                <span class="error" th:errors="*{description}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full">
                                 <label for="addImage" th:text="#{common.image}">Image</label>
-                                <input type="file" id="addImage" name="image" accept="image/jpeg,image/png,image/webp">
+                                <input type="file" id="addImage" th:value="*{image}" accept="image/jpeg,image/png,image/webp">
                                 <small th:text="#{admin.imageOptional}">Image facultative</small>
+                                <span class="error" th:errors="*{image}"></span>
                             </div>
 
                         </div>
