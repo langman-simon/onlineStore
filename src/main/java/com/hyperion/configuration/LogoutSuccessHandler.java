@@ -1,6 +1,6 @@
 package com.hyperion.configuration;
 
-import com.hyperion.service.GlobalBannerServiceImpl;
+import com.hyperion.service.GlobalBannerService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,10 +15,10 @@ import java.io.IOException;
 public class LogoutSuccessHandler
         extends SimpleUrlLogoutSuccessHandler {
 
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
 
     public LogoutSuccessHandler(
-            GlobalBannerServiceImpl globalBannerService
+            GlobalBannerService globalBannerService
     ) {
         this.globalBannerService = globalBannerService;
         setDefaultTargetUrl("/");

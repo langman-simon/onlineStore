@@ -2,7 +2,7 @@ package com.hyperion.controller;
 
 import com.hyperion.model.Product;
 import com.hyperion.service.CatalogueService;
-import com.hyperion.service.GlobalBannerServiceImpl;
+import com.hyperion.service.GlobalBannerService;
 import com.hyperion.service.PromotionService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -18,12 +18,12 @@ import java.util.Optional;
 public class ProductController {
 
     private final CatalogueService catalogueService;
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
     private final PromotionService promotionService;
 
     public ProductController(
             CatalogueService catalogueService,
-            GlobalBannerServiceImpl globalBannerService,
+            GlobalBannerService globalBannerService,
             PromotionService promotionService
     ) {
         this.catalogueService = catalogueService;

@@ -2,7 +2,7 @@ package com.hyperion.controller;
 
 import com.hyperion.dto.RegistrationForm;
 import com.hyperion.model.User;
-import com.hyperion.service.GlobalBannerServiceImpl;
+import com.hyperion.service.GlobalBannerService;
 import com.hyperion.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,13 +28,13 @@ public class AuthController {
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
 
     public AuthController(
             UserService userService,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
-            GlobalBannerServiceImpl globalBannerService
+            GlobalBannerService globalBannerService
     ) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;

@@ -4,8 +4,8 @@ import com.hyperion.model.Category;
 import com.hyperion.model.Promotion;
 import com.hyperion.model.Product;
 import com.hyperion.service.CatalogueService;
-import com.hyperion.service.GlobalBannerServiceImpl;
-import com.hyperion.service.ImageStorageServiceImpl;
+import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.ImageStorageService;
 import com.hyperion.service.PromotionService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,15 +28,15 @@ import java.util.Optional;
 public class AdminController {
 
     private final CatalogueService catalogueService;
-    private final ImageStorageServiceImpl imageStorageService;
+    private final ImageStorageService imageStorageService;
     private final PromotionService promotionService;
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
 
     public AdminController(
             CatalogueService catalogueService,
-            ImageStorageServiceImpl imageStorageService,
+            ImageStorageService imageStorageService,
             PromotionService promotionService,
-            GlobalBannerServiceImpl globalBannerService
+            GlobalBannerService globalBannerService
     ) {
         this.catalogueService = catalogueService;
         this.imageStorageService = imageStorageService;

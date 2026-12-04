@@ -3,8 +3,8 @@ package com.hyperion.controller;
 import com.hyperion.cart.Cart;
 import com.hyperion.model.Order;
 import com.hyperion.model.User;
-import com.hyperion.service.GlobalBannerServiceImpl;
-import com.hyperion.service.OrderServiceImpl;
+import com.hyperion.service.GlobalBannerService;
+import com.hyperion.service.OrderService;
 import com.hyperion.service.PromotionService;
 import com.hyperion.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -29,10 +29,10 @@ import java.util.Optional;
 @SessionAttributes(CartController.CART)
 public class OrderController {
 
-    private final OrderServiceImpl orderServiceImpl;
+    private final OrderService orderService;
     private final UserService userService;
     private final PromotionService promotionService;
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
 
     @Value("${paypal.sandbox-url}")
     private String paypalSandboxUrl;
@@ -47,12 +47,12 @@ public class OrderController {
     private String baseUrl;
 
     public OrderController(
-            OrderServiceImpl orderServiceImpl,
+            OrderService orderService,
             UserService userService,
             PromotionService promotionService,
-            GlobalBannerServiceImpl globalBannerService
+            GlobalBannerService globalBannerService
     ) {
-        this.orderServiceImpl = orderServiceImpl;
+        this.orderService = orderService;
         this.userService = userService;
         this.promotionService = promotionService;
         this.globalBannerService = globalBannerService;
@@ -141,7 +141,7 @@ public class OrderController {
                             )
                     );
 
-            Order order = orderServiceImpl.validateOrder(
+            Order order = orderService.validateOrder(
                     cart,
                     user,
                     isAuthenticated(authentication)
@@ -256,7 +256,7 @@ public class OrderController {
             Model model
     ) {
         List<Order> orders =
-                orderServiceImpl.findOrdersForUser(
+                orderService.findOrdersForUser(
                         authentication.getName()
                 );
 
@@ -272,7 +272,7 @@ public class OrderController {
             HttpSession session
     ) {
         try {
-            orderServiceImpl.cancelOrder(
+            orderService.cancelOrder(
                     id,
                     authentication.getName()
             );
@@ -296,7 +296,7 @@ public class OrderController {
             Long id,
             Authentication authentication
     ) {
-        return orderServiceImpl.findOrderForUser(
+        return orderService.findOrderForUser(
                 id,
                 authentication.getName()
         );
