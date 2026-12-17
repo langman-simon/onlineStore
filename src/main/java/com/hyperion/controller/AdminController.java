@@ -1,31 +1,39 @@
 package com.hyperion.controller;
 
+import com.hyperion.dto.ProductForm;
+import com.hyperion.dto.PromotionForm;
 import com.hyperion.model.Category;
-import com.hyperion.model.Promotion;
 import com.hyperion.model.Product;
+import com.hyperion.model.Promotion;
 import com.hyperion.service.CatalogueService;
 import com.hyperion.service.GlobalBannerService;
 import com.hyperion.service.ImageStorageService;
 import com.hyperion.service.PromotionService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final String PRODUCT_FORM = "productForm";
+    private static final String PRODUCT_EDIT_FORM = "productEditForm";
+    private static final String PROMOTION_FORM = "promotionForm";
+    private static final String PROMOTION_EDIT_FORM = "promotionEditForm";
 
     private final CatalogueService catalogueService;
     private final ImageStorageService imageStorageService;
@@ -55,60 +63,48 @@ public class AdminController {
         model.addAttribute("promotions", promotionService.findAll());
         model.addAttribute("titleKey", "page.admin");
 
+        if (!model.containsAttribute(PRODUCT_FORM)) {
+            model.addAttribute(PRODUCT_FORM, new ProductForm());
+        }
+
+        if (!model.containsAttribute(PROMOTION_FORM)) {
+            PromotionForm promotionForm = new PromotionForm();
+            promotionForm.setActive(true);
+            model.addAttribute(PROMOTION_FORM, promotionForm);
+        }
+
         return "admin/admin";
     }
 
-
     @PostMapping("/products/add")
     public String addProduct(
-            @RequestParam String name,
-            @RequestParam String description,
-            @RequestParam BigDecimal price,
-            @RequestParam int stock,
-            @RequestParam String reference,
-            @RequestParam String manufacturer,
-            @RequestParam Long categoryId,
+            @Valid @ModelAttribute(PRODUCT_FORM) ProductForm productForm,
+            BindingResult result,
             @RequestParam(required = false) MultipartFile image,
+            RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
+        String reference = trim(productForm.getReference());
+
+        if (reference != null
+                && catalogueService.findProductByReference(reference).isPresent()) {
+            result.rejectValue("reference", "error.admin.referenceExists");
+        }
+
+        if (result.hasErrors()) {
+            keepFormErrors(redirectAttributes, PRODUCT_FORM, productForm, result);
+            redirectAttributes.addFlashAttribute("openAddProduct", true);
+            globalBannerService.error(session, result.getAllErrors().get(0));
+            return "redirect:/admin";
+        }
+
         try {
-            validateProductData(
-                    name,
-                    description,
-                    price,
-                    stock,
-                    reference,
-                    manufacturer
-            );
-
-            String normalizedReference = reference.trim();
-
-            if (catalogueService
-                    .findProductByReference(normalizedReference)
-                    .isPresent()) {
-
-                throw new IllegalArgumentException(
-                        "error.admin.referenceExists"
-                );
-            }
-
-            Category category = findCategory(categoryId);
-
-            String imageUrl =
-                    image == null || image.isEmpty()
-                            ? null
-                            : imageStorageService.saveProductImage(image);
-
             Product product = new Product();
+            fillProduct(product, productForm);
 
-            product.setName(name.trim());
-            product.setDescription(description.trim());
-            product.setPrice(price);
-            product.setStock(stock);
-            product.setReference(normalizedReference);
-            product.setManufacturer(manufacturer.trim());
-            product.setCategory(category);
-            product.setImageUrl(imageUrl);
+            if (image != null && !image.isEmpty()) {
+                product.setImageUrl(imageStorageService.saveProductImage(image));
+            }
 
             catalogueService.saveProduct(product);
 
@@ -119,12 +115,7 @@ public class AdminController {
             );
 
         } catch (IllegalArgumentException | IllegalStateException exception) {
-
-            globalBannerService.error(
-                    session,
-                    exception.getMessage()
-            );
-
+            globalBannerService.error(session, exception.getMessage());
         }
 
         return "redirect:/admin";
@@ -133,61 +124,37 @@ public class AdminController {
     @PostMapping("/products/update/{productId}")
     public String updateProduct(
             @PathVariable Long productId,
-            @RequestParam String name,
-            @RequestParam String description,
-            @RequestParam BigDecimal price,
-            @RequestParam int stock,
-            @RequestParam String reference,
-            @RequestParam String manufacturer,
-            @RequestParam Long categoryId,
+            @Valid @ModelAttribute(PRODUCT_EDIT_FORM) ProductForm productForm,
+            BindingResult result,
             @RequestParam(required = false) MultipartFile image,
+            RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
-        try {
-            validateProductData(
-                    name,
-                    description,
-                    price,
-                    stock,
-                    reference,
-                    manufacturer
-            );
+        String reference = trim(productForm.getReference());
 
-            Product product = findProduct(productId);
-            Category category = findCategory(categoryId);
-
-            String normalizedReference = reference.trim();
-
+        if (reference != null) {
             Optional<Product> productWithSameReference =
-                    catalogueService.findProductByReference(
-                            normalizedReference
-                    );
+                    catalogueService.findProductByReference(reference);
 
             if (productWithSameReference.isPresent()
-                    && !productWithSameReference
-                    .get()
-                    .getId()
-                    .equals(productId)) {
-
-                throw new IllegalArgumentException(
-                        "error.admin.referenceOther"
-                );
+                    && !productWithSameReference.get().getId().equals(productId)) {
+                result.rejectValue("reference", "error.admin.referenceOther");
             }
+        }
 
-            product.setName(name.trim());
-            product.setDescription(description.trim());
-            product.setPrice(price);
-            product.setStock(stock);
-            product.setReference(normalizedReference);
-            product.setManufacturer(manufacturer.trim());
-            product.setCategory(category);
+        if (result.hasErrors()) {
+            keepFormErrors(redirectAttributes, PRODUCT_EDIT_FORM, productForm, result);
+            redirectAttributes.addFlashAttribute("editProductId", productId);
+            globalBannerService.error(session, result.getAllErrors().get(0));
+            return "redirect:/admin";
+        }
+
+        try {
+            Product product = findProduct(productId);
+            fillProduct(product, productForm);
 
             if (image != null && !image.isEmpty()) {
-
-                String imageUrl =
-                        imageStorageService.saveProductImage(image);
-
-                product.setImageUrl(imageUrl);
+                product.setImageUrl(imageStorageService.saveProductImage(image));
             }
 
             catalogueService.saveProduct(product);
@@ -199,12 +166,7 @@ public class AdminController {
             );
 
         } catch (IllegalArgumentException | IllegalStateException exception) {
-
-            globalBannerService.error(
-                    session,
-                    exception.getMessage()
-            );
-
+            globalBannerService.error(session, exception.getMessage());
         }
 
         return "redirect:/admin";
@@ -220,12 +182,7 @@ public class AdminController {
                 .orElse(null);
 
         if (product == null) {
-
-            globalBannerService.error(
-                    session,
-                    "error.admin.weaponNotFound"
-            );
-
+            globalBannerService.error(session, "error.admin.weaponNotFound");
             return "redirect:/admin";
         }
 
@@ -239,80 +196,29 @@ public class AdminController {
             );
 
         } catch (DataIntegrityViolationException exception) {
-
-            globalBannerService.error(
-                    session,
-                    "error.admin.weaponDelete"
-            );
+            globalBannerService.error(session, "error.admin.weaponDelete");
         }
 
         return "redirect:/admin";
     }
 
-
     @PostMapping("/promotions/add")
     public String addPromotion(
-            @RequestParam String title,
-            @RequestParam(required = false) String description,
-            @RequestParam(required = false)
-            String discountPercentage,
-            @RequestParam(
-                    required = false,
-                    defaultValue = "false"
-            )
-            boolean freeDelivery,
-            @RequestParam(required = false)
-            String startDate,
-            @RequestParam(required = false)
-            String endDate,
-            @RequestParam(required = false) Long targetCategoryId,
-            @RequestParam(required = false) Long targetProductId,
-            @RequestParam(required = false, defaultValue = "false") boolean active,
+            @Valid @ModelAttribute(PROMOTION_FORM) PromotionForm promotionForm,
+            BindingResult result,
+            RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
+        if (result.hasErrors()) {
+            keepFormErrors(redirectAttributes, PROMOTION_FORM, promotionForm, result);
+            redirectAttributes.addFlashAttribute("openAddPromotion", true);
+            globalBannerService.error(session, result.getAllErrors().get(0));
+            return "redirect:/admin";
+        }
+
         try {
-            BigDecimal discount =
-                    parseDiscount(discountPercentage);
-
-            validatePromotionData(
-                    title,
-                    discount
-            );
-
-            if (targetCategoryId != null && targetProductId != null) {
-                globalBannerService.error(session, "message.admin.noBothChoice");
-                return "redirect:/admin";
-            }
-
-            Category targetCategory = targetCategoryId != null ? findCategory(targetCategoryId) : null;
-            Product targetProduct = targetProductId != null ? findProduct(targetProductId) : null;
-
-            LocalDate parsedStartDate =
-                    parseDate(startDate);
-
-            LocalDate parsedEndDate =
-                    parseDate(endDate);
-
-            validatePromotionDates(
-                    parsedStartDate,
-                    parsedEndDate
-            );
-
             Promotion promotion = new Promotion();
-
-            promotion.setTitle(title.trim());
-
-            promotion.setDescription(
-                    normalizeOptionalText(description)
-            );
-
-            promotion.setDiscountPercentage(discount);
-            promotion.setFreeDelivery(freeDelivery);
-            promotion.setStartDate(parsedStartDate);
-            promotion.setEndDate(parsedEndDate);
-            promotion.setActive(active);
-            promotion.setTargetCategory(targetCategory);
-            promotion.setTargetProduct(targetProduct);
+            fillPromotion(promotion, promotionForm);
 
             promotionService.save(promotion);
 
@@ -323,12 +229,7 @@ public class AdminController {
             );
 
         } catch (IllegalArgumentException exception) {
-
-            globalBannerService.error(
-                    session,
-                    exception.getMessage()
-            );
-
+            globalBannerService.error(session, exception.getMessage());
         }
 
         return "redirect:/admin";
@@ -337,69 +238,21 @@ public class AdminController {
     @PostMapping("/promotions/update/{promotionId}")
     public String updatePromotion(
             @PathVariable Long promotionId,
-            @RequestParam String title,
-            @RequestParam(required = false)
-            String description,
-            @RequestParam(required = false)
-            String discountPercentage,
-            @RequestParam(
-                    required = false,
-                    defaultValue = "false"
-            )
-            boolean freeDelivery,
-            @RequestParam(required = false)
-            String startDate,
-            @RequestParam(required = false)
-            String endDate,
-            @RequestParam(required = false) Long targetCategoryId,
-            @RequestParam(required = false) Long targetProductId,
-            @RequestParam(required = false, defaultValue = "false") boolean active,
+            @Valid @ModelAttribute(PROMOTION_EDIT_FORM) PromotionForm promotionForm,
+            BindingResult result,
+            RedirectAttributes redirectAttributes,
             HttpSession session
     ) {
+        if (result.hasErrors()) {
+            keepFormErrors(redirectAttributes, PROMOTION_EDIT_FORM, promotionForm, result);
+            redirectAttributes.addFlashAttribute("editPromotionId", promotionId);
+            globalBannerService.error(session, result.getAllErrors().get(0));
+            return "redirect:/admin";
+        }
+
         try {
-            BigDecimal discount =
-                    parseDiscount(discountPercentage);
-
-            validatePromotionData(
-                    title,
-                    discount
-            );
-
-            if (targetCategoryId != null && targetProductId != null) {
-                globalBannerService.error(session, "message.admin.noBothChoice");
-                return "redirect:/admin";
-            }
-
-            Category targetCategory = targetCategoryId != null ? findCategory(targetCategoryId) : null;
-            Product targetProduct = targetProductId != null ? findProduct(targetProductId) : null;
-
-            LocalDate parsedStartDate =
-                    parseDate(startDate);
-
-            LocalDate parsedEndDate =
-                    parseDate(endDate);
-
-            validatePromotionDates(
-                    parsedStartDate,
-                    parsedEndDate
-            );
-
-            Promotion promotion =
-                    findPromotion(promotionId);
-
-            promotion.setTitle(title.trim());
-
-            promotion.setDescription(
-                    normalizeOptionalText(description)
-            );
-
-            promotion.setDiscountPercentage(discount);
-            promotion.setFreeDelivery(freeDelivery);
-            promotion.setStartDate(parsedStartDate);
-            promotion.setEndDate(parsedEndDate);
-            promotion.setActive(active);
-            promotion.setTargetCategory(targetCategory);
-            promotion.setTargetProduct(targetProduct);
+            Promotion promotion = findPromotion(promotionId);
+            fillPromotion(promotion, promotionForm);
 
             promotionService.save(promotion);
 
@@ -410,12 +263,7 @@ public class AdminController {
             );
 
         } catch (IllegalArgumentException exception) {
-
-            globalBannerService.error(
-                    session,
-                    exception.getMessage()
-            );
-
+            globalBannerService.error(session, exception.getMessage());
         }
 
         return "redirect:/admin";
@@ -426,16 +274,10 @@ public class AdminController {
             @PathVariable Long promotionId,
             HttpSession session
     ) {
-        Optional<Promotion> promotion =
-                promotionService.findById(promotionId);
+        Optional<Promotion> promotion = promotionService.findById(promotionId);
 
         if (promotion.isEmpty()) {
-
-            globalBannerService.error(
-                    session,
-                    "error.admin.promotionNotFound"
-            );
-
+            globalBannerService.error(session, "error.admin.promotionNotFound");
             return "redirect:/admin";
         }
 
@@ -449,24 +291,60 @@ public class AdminController {
             );
 
         } catch (DataIntegrityViolationException exception) {
-
-            globalBannerService.error(
-                    session,
-                    "error.admin.promotionDelete"
-            );
+            globalBannerService.error(session, "error.admin.promotionDelete");
         }
 
         return "redirect:/admin";
     }
 
+    private void fillProduct(Product product, ProductForm form) {
+        product.setName(form.getName().trim());
+        product.setDescription(form.getDescription().trim());
+        product.setPrice(form.getPrice());
+        product.setStock(form.getStock());
+        product.setReference(form.getReference().trim());
+        product.setManufacturer(form.getManufacturer().trim());
+        product.setCategory(findCategory(form.getCategoryId()));
+    }
+
+    private void fillPromotion(Promotion promotion, PromotionForm form) {
+        Category targetCategory = form.getTargetCategoryId() != null
+                ? findCategory(form.getTargetCategoryId())
+                : null;
+
+        Product targetProduct = form.getTargetProductId() != null
+                ? findProduct(form.getTargetProductId())
+                : null;
+
+        promotion.setTitle(form.getTitle().trim());
+        promotion.setDescription(trim(form.getDescription()));
+        promotion.setDiscountPercentage(form.getDiscountPercentage());
+        promotion.setFreeDelivery(form.isFreeDelivery());
+        promotion.setStartDate(form.getStartDate());
+        promotion.setEndDate(form.getEndDate());
+        promotion.setActive(form.isActive());
+        promotion.setTargetCategory(targetCategory);
+        promotion.setTargetProduct(targetProduct);
+    }
+
+    private void keepFormErrors(
+            RedirectAttributes redirectAttributes,
+            String formName,
+            Object form,
+            BindingResult result
+    ) {
+        redirectAttributes.addFlashAttribute(formName, form);
+        redirectAttributes.addFlashAttribute(
+                BindingResult.MODEL_KEY_PREFIX + formName,
+                result
+        );
+    }
 
     private Product findProduct(Long productId) {
         return catalogueService
                 .findProductById(productId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "error.admin.weaponNotFound"
-                        )
+                        new IllegalArgumentException("error.admin.weaponNotFound")
                 );
     }
 
@@ -474,9 +352,7 @@ public class AdminController {
         return catalogueService
                 .findCategoryById(categoryId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "error.admin.categoryNotFound"
-                        )
+                        new IllegalArgumentException("error.admin.categoryNotFound")
                 );
     }
 
@@ -484,182 +360,11 @@ public class AdminController {
         return promotionService
                 .findById(promotionId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "error.admin.promotionNotFound"
-                        )
+                        new IllegalArgumentException("error.admin.promotionNotFound")
                 );
     }
 
-    private void validateProductData(
-            String name,
-            String description,
-            BigDecimal price,
-            int stock,
-            String reference,
-            String manufacturer
-    ) {
-        if (name == null || name.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.nameRequired"
-            );
-        }
-
-        if (name.trim().length() > 150) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.nameLength"
-            );
-        }
-
-        if (description == null || description.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.descriptionRequired"
-            );
-        }
-
-        if (description.trim().length() > 1000) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.descriptionLength"
-            );
-        }
-
-        if (price == null) {
-            throw new IllegalArgumentException(
-                    "error.admin.priceRequired"
-            );
-        }
-
-        if (price.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException(
-                    "error.admin.priceNegative"
-            );
-        }
-
-        if (stock < 0) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.stockNegative"
-            );
-        }
-
-        if (reference == null || reference.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.referenceRequired"
-            );
-        }
-
-        if (reference.trim().length() > 100) {
-            throw new IllegalArgumentException(
-                    "error.admin.referenceLength"
-            );
-        }
-
-        if (manufacturer == null
-                || manufacturer.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.manufacturerRequired"
-            );
-        }
-
-        if (manufacturer.trim().length() > 100) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.manufacturerLength"
-            );
-        }
-    }
-
-    private void validatePromotionData(
-            String title,
-            BigDecimal discountPercentage
-    ) {
-        if (title == null || title.isBlank()) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.promotionTitleRequired"
-            );
-        }
-
-        if (title.trim().length() > 150) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.promotionTitleLength"
-            );
-        }
-
-        if (discountPercentage != null
-                && (
-                discountPercentage.compareTo(
-                        BigDecimal.ZERO
-                ) < 0
-                        || discountPercentage.compareTo(
-                        new BigDecimal("100")
-                ) > 0
-        )) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.discountRange"
-            );
-        }
-    }
-
-    private BigDecimal parseDiscount(
-            String discountPercentage
-    ) {
-        if (discountPercentage == null
-                || discountPercentage.isBlank()) {
-
-            return null;
-        }
-
-        try {
-            return new BigDecimal(
-                    discountPercentage
-            );
-
-        } catch (NumberFormatException exception) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.discountInvalid"
-            );
-        }
-    }
-
-    private LocalDate parseDate(String date) {
-        if (date == null || date.isBlank()) {
-            return null;
-        }
-
-        try {
-            return LocalDate.parse(date);
-
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException(
-                    "error.admin.dateInvalid"
-            );
-        }
-    }
-
-    private void validatePromotionDates(
-            LocalDate startDate,
-            LocalDate endDate
-    ) {
-        if (startDate != null
-                && endDate != null
-                && startDate.isAfter(endDate)) {
-
-            throw new IllegalArgumentException(
-                    "error.admin.dateOrder"
-            );
-        }
-    }
-
-    private String normalizeOptionalText(String value) {
+    private String trim(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
