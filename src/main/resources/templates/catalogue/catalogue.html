@@ -31,7 +31,7 @@
                     <option th:each="category : ${categories}"
                             th:value="${category.id}"
                             th:selected="${selectedCategoryId == category.id}"
-                            th:text="#{${category.name}}">Catégorie</option>
+                            th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</option>
                 </select>
             </div>
 
@@ -93,7 +93,7 @@
 
                     <span class="catalogue-selector__information">
                         <span class="catalogue-selector__name" th:text="${product.name}">Nom</span>
-                        <span class="catalogue-selector__meta" th:text="#{${product.category.name}}">Catégorie</span>
+                        <span class="catalogue-selector__meta" th:text="${#messages.msgOrNull(product.category.name) ?: product.category.name}">Catégorie</span>
                     </span>
 
                     <span class="catalogue-selector__price" th:text="|${product.price} €|">0 €</span>
@@ -142,7 +142,7 @@
                     </div>
 
                     <div class="catalogue-product__content">
-                        <p class="catalogue-product__category" th:text="#{${product.category.name}}">Catégorie</p>
+                        <p class="catalogue-product__category" th:text="${#messages.msgOrNull(product.category.name) ?: product.category.name}">Catégorie</p>
 
                         <h2 th:text="${product.name}">Nom</h2>
 

@@ -22,9 +22,15 @@ document.addEventListener("click", function (event) {
     }
 });
 
-document.querySelectorAll(".admin-add-panel").forEach(function (panel) {
-    panel.addEventListener("mouseleave", function () {
-        panel.removeAttribute("open");
+function hasErrors(panel) {
+    return panel.querySelector(".field-error") !== null;
+}
+
+document.addEventListener("click", function (event) {
+    document.querySelectorAll(".admin-add-panel[open], .admin-product-edit[open]").forEach(function (panel) {
+        if (!panel.contains(event.target) && !hasErrors(panel)) {
+            panel.removeAttribute("open");
+        }
     });
 });
 
@@ -39,10 +45,6 @@ document.querySelectorAll(".admin-product-edit").forEach(function (panel) {
                 otherPanel.removeAttribute("open");
             }
         });
-    });
-
-    panel.addEventListener("mouseleave", function () {
-        panel.removeAttribute("open");
     });
 });
 

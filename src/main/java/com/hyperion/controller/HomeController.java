@@ -50,20 +50,11 @@ public class HomeController {
                 promotionService.getTier3RatePercent()
         );
 
-        catalogueService.findCategoryByName("category.aeg")
-                .ifPresent(category ->
-                        model.addAttribute("aegCategory", category)
-                );
-        catalogueService.findCategoryByName("category.protection")
-                .ifPresent(category ->
-                        model.addAttribute("protectionCategory", category)
-                );
-        catalogueService.findCategoryByName("category.sniper")
-                .ifPresent(category ->
-                        model.addAttribute("sniperCategory", category)
-                );
+        model.addAttribute(
+                "categories",
+                catalogueService.findAllCategories()
+        );
 
-        model.addAttribute("titleKey", "page.home");
         model.addAttribute("titleKey", "page.home");
         return "home/home";
     }

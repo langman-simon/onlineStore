@@ -57,7 +57,7 @@
                                     <option value="" th:text="#{admin.chooseCategory}">Choisir</option>
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
-                                            th:text="#{${category.name}}">Catégorie</option>
+                                            th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</option>
                                 </select>
                                 <span class="field-error" th:errors="*{categoryId}"></span>
                             </div>
@@ -116,7 +116,7 @@
                    th:href="@{/admin(categoryId=${category.id})}"
                    class="btn btn--filter"
                    th:classappend="${selectedCategoryId == category.id} ? 'is-active'"
-                   th:text="#{${category.name}}">Catégorie</a>
+                   th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</a>
             </div>
 
         </div>
@@ -152,7 +152,7 @@
                     <div class="admin-product__info">
                     <span>
                         <strong th:text="#{common.category}">Catégorie</strong>
-                        <th:block th:text="#{${product.category.name}}">Catégorie</th:block>
+                        <th:block th:text="${#messages.msgOrNull(product.category.name) ?: product.category.name}">Catégorie</th:block>
                     </span>
                         <span>
                         <strong th:text="#{common.manufacturer}">Fabricant</strong>
@@ -214,7 +214,7 @@
                                                 <option th:each="category : ${categories}"
                                                         th:value="${category.id}"
                                                         th:selected="${editing} ? ${productEditForm.categoryId == category.id} : ${product.category.id == category.id}"
-                                                        th:text="#{${category.name}}">Catégorie</option>
+                                                        th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</option>
                                             </select>
                                             <span class="field-error" th:if="${editing}" th:errors="${productEditForm.categoryId}"></span>
                                         </div>
@@ -343,7 +343,7 @@
                                     <option value="" th:text="#{admin.promotargetCategory}">Aucune</option>
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
-                                            th:text="#{${category.name}}">Catégorie</option>
+                                            th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</option>
                                 </select>
                             </div>
 
@@ -446,7 +446,7 @@
                             <th:block th:if="${promo.targetProduct != null}"
                                       th:text="|Produit : ${promo.targetProduct.name}|">Produit</th:block>
                             <th:block th:if="${promo.targetProduct == null and promo.targetCategory != null}"
-                                      th:text="|Catégorie : #{${promo.targetCategory.name}}|">Catégorie</th:block>
+                                      th:text="|Catégorie : ${#messages.msgOrNull(promo.targetCategory.name) ?: promo.targetCategory.name}|">Catégorie</th:block>
                             <th:block th:if="${promo.targetProduct == null and promo.targetCategory == null}">Tout le site</th:block>
                         </p>
 
@@ -487,7 +487,7 @@
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
                                             th:selected="${promo.targetCategory != null and promo.targetCategory.id == category.id}"
-                                            th:text="#{${category.name}}">Catégorie</option>
+                                            th:text="${#messages.msgOrNull(category.name) ?: category.name}">Catégorie</option>
                                 </select>
                             </div>
 

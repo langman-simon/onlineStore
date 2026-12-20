@@ -26,6 +26,7 @@ public class ProfileForm {
 
     @NotBlank(message = "{validation.email.required}")
     @Email(message = "{validation.email.invalid}")
+    @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "{validation.email.invalid}")
     @Size(max = 100, message = "{validation.email.size}")
     private String email;
 
