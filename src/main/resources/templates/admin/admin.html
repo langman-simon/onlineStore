@@ -446,7 +446,7 @@
                             <th:block th:if="${promo.targetProduct != null}"
                                       th:text="|Produit : ${promo.targetProduct.name}|">Produit</th:block>
                             <th:block th:if="${promo.targetProduct == null and promo.targetCategory != null}"
-                                      th:text="|Catégorie : #{${promo.targetCategory.name}}|">Catégorie</th:block>
+                                      th:text="|Catégorie : ${#messages.msgOrNull(promo.targetCategory.name) ?: promo.targetCategory.name}|">Catégorie</th:block>
                             <th:block th:if="${promo.targetProduct == null and promo.targetCategory == null}">Tout le site</th:block>
                         </p>
 
