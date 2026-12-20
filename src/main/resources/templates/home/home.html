@@ -133,23 +133,13 @@
         <h2 th:text="#{home.categories.title}"></h2>
 
         <div class="home-category-grid">
-            <a th:href="${aegCategory != null} ? @{/catalogue(categoryId=${aegCategory.id})} : @{/catalogue}"
+            <a th:each="category : ${categories}"
+               th:href="@{/catalogue(categoryId=${category.id})}"
                class="home-category-card">
-                <h3 th:text="#{category.aeg}"></h3>
-                <p th:text="#{category.aeg.description}"></p>
+                <h3 th:text="${#messages.msgOrNull(category.name) ?: category.name}"></h3>
+                <p th:text="${#messages.msgOrNull(category.description) ?: category.description}"></p>
             </a>
-
-            <a th:href="${protectionCategory != null} ? @{/catalogue(categoryId=${protectionCategory.id})} : @{/catalogue}"
-               class="home-category-card">
-                <h3 th:text="#{category.protection}"></h3>
-                <p th:text="#{category.protection.description}"></p>
-            </a>
-
-            <a th:href="${sniperCategory != null} ? @{/catalogue(categoryId=${sniperCategory.id})} : @{/catalogue}"
-               class="home-category-card">
-                <h3 th:text="#{category.sniper}"></h3>
-                <p th:text="#{category.sniper.description}"></p>
-            </a>
+        </div>
         </div>
     </section>
 

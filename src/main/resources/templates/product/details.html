@@ -18,7 +18,7 @@
     </div>
 
     <div class="product-details__content">
-        <p class="eyebrow" th:text="#{${product.category.name}}">Catégorie</p>
+        <p class="eyebrow" th:text="${#messages.msgOrNull(product.category.name) ?: product.category.name}">Catégorie</p>
 
         <h1 th:text="${product.name}">Nom du produit</h1>
 
@@ -51,7 +51,7 @@
 
         <dl class="product-characteristics">
             <dt th:text="#{common.category}">Catégorie</dt>
-            <dd th:text="#{${product.category.name}}">Catégorie</dd>
+            <dd th:text="${#messages.msgOrNull(product.category.name) ?: product.category.name}">Catégorie</dd>
 
             <dt th:text="#{common.manufacturer}">Fabricant</dt>
             <dd th:text="${product.manufacturer}">Fabricant</dd>
