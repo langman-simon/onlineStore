@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.context.MessageSourceResolvable;
 
 import java.util.Locale;
 
@@ -24,6 +25,9 @@ class GlobalBannerServiceImplTest {
         session = mock(HttpSession.class);
         bannerService = new GlobalBannerServiceImpl(messageSource);
     }
+
+    // Tests des messages de succès, d'erreur et d'information
+    // ainsi que de la gestion de la langue en session.
 
     @Test
     void shouldStoreSuccessMessageInSession() {
@@ -88,5 +92,54 @@ class GlobalBannerServiceImplTest {
                 "globalBannerType",
                 "info"
         );
+    }
+
+    // Test de l'enregistrement des messages d'avertissement
+
+    @Test
+    void shouldStoreWarningMessageInSession() {
+        when(messageSource.getMessage(
+                "message.warning",
+                new Object[0],
+                Locale.FRENCH
+        )).thenReturn("Warning");
+
+        bannerService.warning(session, "message.warning");
+
+        verify(session).setAttribute("globalBannerMessage", "Warning");
+        verify(session).setAttribute("globalBannerType", "warning");
+    }
+    // Test de la résolution des messages d'erreur de validation
+
+    @Test
+    void shouldStoreResolvableErrorMessage() {
+        MessageSourceResolvable message =
+                mock(MessageSourceResolvable.class);
+
+        when(messageSource.getMessage(message, Locale.FRENCH))
+                .thenReturn("Validation error");
+
+        bannerService.error(session, message);
+
+        verify(session).setAttribute(
+                "globalBannerMessage", "Validation error");
+
+        verify(session).setAttribute("globalBannerType", "error");
+    }
+
+    // Vérification de la résolution des messages avec arguments dynamiques
+
+    @Test
+    void shouldResolveMessageWithArguments() {
+        when(messageSource.getMessage(
+                "message.welcome",
+                new Object[]{"neo"},
+                Locale.FRENCH
+        )).thenReturn("Bonjour neo");
+
+        bannerService.success(session, "message.welcome", "neo");
+
+        verify(session).setAttribute("globalBannerMessage", "Bonjour neo");
+        verify(session).setAttribute("globalBannerType", "success");
     }
 }
