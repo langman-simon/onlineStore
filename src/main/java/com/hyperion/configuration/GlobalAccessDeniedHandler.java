@@ -1,6 +1,6 @@
 package com.hyperion.configuration;
 
-import com.hyperion.service.GlobalBannerServiceImpl;
+import com.hyperion.service.GlobalBannerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,10 +12,10 @@ import java.io.IOException;
 @Component
 public class GlobalAccessDeniedHandler implements AccessDeniedHandler {
 
-    private final GlobalBannerServiceImpl globalBannerService;
+    private final GlobalBannerService globalBannerService;
 
     public GlobalAccessDeniedHandler(
-            GlobalBannerServiceImpl globalBannerService
+            GlobalBannerService globalBannerService
     ) {
         this.globalBannerService = globalBannerService;
     }

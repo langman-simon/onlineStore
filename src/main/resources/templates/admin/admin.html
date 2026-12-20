@@ -16,7 +16,7 @@
                 <p class="admin-hero__description" th:text="#{admin.hero.description}">Description</p>
             </div>
 
-            <details class="admin-add-panel">
+            <details class="admin-add-panel" th:open="${openAddProduct}">
                 <summary class="btn btn--primary" th:text="#{admin.openAddProduct}">Ajouter un produit</summary>
 
                 <div class="admin-add-panel__content">
@@ -27,62 +27,63 @@
                           th:action="@{/admin/products/add}"
                           th:object="${productForm}"
                           enctype="multipart/form-data"
-                          class="admin-product-form form--light">
+                          class="admin-product-form form--light"
+                          novalidate>
 
                         <div class="admin-product-form__grid">
 
                             <div class="form-group">
                                 <label for="addName" th:text="#{common.name}">Nom</label>
-                                <input type="text" id="addName" th:value="*{name}" maxlength="150" required>
-                                <span class="error" th:errors="*{name}"></span>
+                                <input type="text" id="addName" th:field="*{name}" maxlength="150" required>
+                                <span class="field-error" th:errors="*{name}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addReference" th:text="#{common.reference}">Référence</label>
-                                <input type="text" id="addReference" th:value="*{reference}" maxlength="100" placeholder="HYP-020" required>
-                                <span class="error" th:errors="*{reference}"></span>
+                                <input type="text" id="addReference" th:field="*{reference}" maxlength="100"
+                                       placeholder="HYP-020" required>
+                                <span class="field-error" th:errors="*{reference}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addManufacturer" th:text="#{common.manufacturer}">Fabricant</label>
-                                <input type="text" id="addManufacturer" th:value="*{manufacturer}" maxlength="100" required>
-                                <span class="error" th:errors="*{manufacturer}"></span>
+                                <input type="text" id="addManufacturer" th:field="*{manufacturer}" maxlength="100" required>
+                                <span class="field-error" th:errors="*{manufacturer}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addCategoryId" th:text="#{common.category}">Catégorie</label>
-                                <select id="addCategoryId" th:value="*{categoryId}" required>
-                                    <option value="" disabled selected th:text="#{admin.chooseCategory}">Choisir</option>
+                                <select id="addCategoryId" th:field="*{categoryId}" required>
+                                    <option value="" th:text="#{admin.chooseCategory}">Choisir</option>
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
                                             th:text="#{${category.name}}">Catégorie</option>
                                 </select>
-                                <span class="error" th:errors="*{categoryId}"></span>
+                                <span class="field-error" th:errors="*{categoryId}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addPrice" th:text="#{common.price}">Prix</label>
-                                <input type="number" id="addPrice" th:value="*{price}" min="0" step="0.01" required>
-                                <span class="error" th:errors="*{price}"></span>
+                                <input type="number" id="addPrice" th:field="*{price}" min="0" step="0.01" required>
+                                <span class="field-error" th:errors="*{price}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="addStock" th:text="#{common.stock}">Stock</label>
-                                <input type="number" id="addStock" th:value="*{stock}" min="0" required>
-                                <span class="error" th:errors="*{stock}"></span>
+                                <input type="number" id="addStock" th:field="*{stock}" min="0" required>
+                                <span class="field-error" th:errors="*{stock}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full">
                                 <label for="addDescription" th:text="#{common.description}">Description</label>
-                                <textarea id="addDescription" th:value="*{description}" rows="5" maxlength="1000" required></textarea>
-                                <span class="error" th:errors="*{description}"></span>
+                                <textarea id="addDescription" th:field="*{description}" rows="5" maxlength="1000" required></textarea>
+                                <span class="field-error" th:errors="*{description}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full">
                                 <label for="addImage" th:text="#{common.image}">Image</label>
-                                <input type="file" id="addImage" th:value="*{image}" accept="image/jpeg,image/png,image/webp">
+                                <input type="file" id="addImage" name="image" accept="image/jpeg,image/png,image/webp">
                                 <small th:text="#{admin.imageOptional}">Image facultative</small>
-                                <span class="error" th:errors="*{image}"></span>
                             </div>
 
                         </div>
@@ -169,7 +170,7 @@
                            class="btn btn--primary"
                            th:text="#{admin.viewProduct}">Voir</a>
 
-                        <details class="admin-product-edit">
+                        <details class="admin-product-edit" th:open="${editProductId == product.id}">
 
                             <summary class="btn btn--primary" th:text="#{admin.edit}">Modifier</summary>
 
@@ -179,27 +180,32 @@
 
                                 <form method="post"
                                       th:action="@{/admin/products/update/{id}(id=${product.id})}"
+                                      th:with="editing=${editProductId == product.id}"
                                       enctype="multipart/form-data"
-                                      class="admin-product-form form--light">
+                                      class="admin-product-form form--light"
+                                      novalidate>
 
                                     <div class="admin-product-form__grid">
 
                                         <div class="form-group">
                                             <label th:for="|name-${product.id}|" th:text="#{common.name}">Nom</label>
                                             <input type="text" th:id="|name-${product.id}|" name="name"
-                                                   th:value="${product.name}" maxlength="150" required>
+                                                   th:value="${editing} ? ${productEditForm.name} : ${product.name}" maxlength="150" required>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.name}"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label th:for="|reference-${product.id}|" th:text="#{common.reference}">Référence</label>
                                             <input type="text" th:id="|reference-${product.id}|" name="reference"
-                                                   th:value="${product.reference}" maxlength="100" required>
+                                                   th:value="${editing} ? ${productEditForm.reference} : ${product.reference}" maxlength="100" required>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.reference}"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label th:for="|manufacturer-${product.id}|" th:text="#{common.manufacturer}">Fabricant</label>
                                             <input type="text" th:id="|manufacturer-${product.id}|" name="manufacturer"
-                                                   th:value="${product.manufacturer}" maxlength="100" required>
+                                                   th:value="${editing} ? ${productEditForm.manufacturer} : ${product.manufacturer}" maxlength="100" required>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.manufacturer}"></span>
                                         </div>
 
                                         <div class="form-group">
@@ -207,28 +213,32 @@
                                             <select th:id="|category-${product.id}|" name="categoryId" required>
                                                 <option th:each="category : ${categories}"
                                                         th:value="${category.id}"
-                                                        th:selected="${product.category.id == category.id}"
+                                                        th:selected="${editing} ? ${productEditForm.categoryId == category.id} : ${product.category.id == category.id}"
                                                         th:text="#{${category.name}}">Catégorie</option>
                                             </select>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.categoryId}"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label th:for="|price-${product.id}|" th:text="#{common.price}">Prix</label>
                                             <input type="number" th:id="|price-${product.id}|" name="price"
-                                                   min="0" step="0.01" th:value="${product.price}" required>
+                                                   min="0" step="0.01" th:value="${editing} ? ${productEditForm.price} : ${product.price}" required>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.price}"></span>
                                         </div>
 
                                         <div class="form-group">
                                             <label th:for="|stock-${product.id}|" th:text="#{common.stock}">Stock</label>
                                             <input type="number" th:id="|stock-${product.id}|" name="stock"
-                                                   min="0" th:value="${product.stock}" required>
+                                                   min="0" th:value="${editing} ? ${productEditForm.stock} : ${product.stock}" required>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.stock}"></span>
                                         </div>
 
                                         <div class="form-group admin-product-form__full">
                                             <label th:for="|description-${product.id}|" th:text="#{common.description}">Description</label>
                                             <textarea th:id="|description-${product.id}|" name="description"
                                                       rows="4" maxlength="1000" required
-                                                      th:text="${product.description}">Description</textarea>
+                                                      th:text="${editing} ? ${productEditForm.description} : ${product.description}">Description</textarea>
+                                            <span class="field-error" th:if="${editing}" th:errors="${productEditForm.description}"></span>
                                         </div>
 
                                         <div class="form-group admin-product-form__full">
@@ -298,7 +308,7 @@
 
             <h2 th:text="#{admin.promotions}">Promotions</h2>
 
-            <details class="admin-add-panel">
+            <details class="admin-add-panel" th:open="${openAddPromotion}">
 
                 <summary class="btn btn--primary" th:text="#{admin.addPromotion}">Ajouter une promotion</summary>
 
@@ -308,24 +318,28 @@
 
                     <form method="post"
                           th:action="@{/admin/promotions/add}"
-                          class="admin-product-form form--light">
+                          th:object="${promotionForm}"
+                          class="admin-product-form form--light"
+                          novalidate>
 
                         <div class="admin-product-form__grid">
 
                             <div class="form-group">
                                 <label for="promoTitle" th:text="#{admin.promotionTitle}">Titre</label>
-                                <input type="text" id="promoTitle" name="title" maxlength="150" required>
+                                <input type="text" id="promoTitle" th:field="*{title}" maxlength="150" required>
+                                <span class="field-error" th:errors="*{title}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="promoDiscount" th:text="#{admin.promotionDiscount}">Réduction (%)</label>
-                                <input type="number" id="promoDiscount" name="discountPercentage"
+                                <input type="number" id="promoDiscount" th:field="*{discountPercentage}"
                                        min="0" max="100" step="0.01">
+                                <span class="field-error" th:errors="*{discountPercentage}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="promoTargetCategory" th:text="#{admin.targetGroup}">Catégorie ciblée</label>
-                                <select id="promoTargetCategory" name="targetCategoryId">
+                                <select id="promoTargetCategory" th:field="*{targetCategoryId}">
                                     <option value="" th:text="#{admin.promotargetCategory}">Aucune</option>
                                     <option th:each="category : ${categories}"
                                             th:value="${category.id}"
@@ -335,38 +349,43 @@
 
                             <div class="form-group">
                                 <label for="promoTargetProduct" th:text="#{admin.targetProduct}">Produit ciblé</label>
-                                <select id="promoTargetProduct" name="targetProductId">
+                                <select id="promoTargetProduct" th:field="*{targetProductId}">
                                     <option value="" th:text="#{admin.promoTargetWeapon}">Aucun</option>
                                     <option th:each="product : ${products}"
                                             th:value="${product.id}"
                                             th:text="${product.name}">Produit</option>
                                 </select>
                                 <small th:text="#{admin.msgIgnored}">Info</small>
+                                <span class="field-error" th:errors="*{singleTarget}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="promoStart" th:text="#{admin.promotionStart}">Début</label>
-                                <input type="date" id="promoStart" name="startDate">
+                                <input type="date" id="promoStart" th:field="*{startDate}">
+                                <span class="field-error" th:errors="*{startDate}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="promoEnd" th:text="#{admin.promotionEnd}">Fin</label>
-                                <input type="date" id="promoEnd" name="endDate">
+                                <input type="date" id="promoEnd" th:field="*{endDate}">
+                                <span class="field-error" th:errors="*{endDate}"></span>
+                                <span class="field-error" th:errors="*{dateOrderValid}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full form--light">
                                 <label for="promoDescription" th:text="#{common.description}">Description</label>
-                                <textarea id="promoDescription" name="description" rows="4"></textarea>
+                                <textarea id="promoDescription" th:field="*{description}" rows="4"></textarea>
+                                <span class="field-error" th:errors="*{description}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label for="promoFreeDelivery" th:text="#{admin.promotionFreeDelivery}">Livraison gratuite</label>
-                                <input type="checkbox" id="promoFreeDelivery" name="freeDelivery">
+                                <input type="checkbox" id="promoFreeDelivery" th:field="*{freeDelivery}">
                             </div>
 
                             <div class="form-group">
                                 <label for="promoActive" th:text="#{admin.promotionActive}">Active</label>
-                                <input type="checkbox" id="promoActive" name="active" checked>
+                                <input type="checkbox" id="promoActive" th:field="*{active}">
                             </div>
 
                         </div>
@@ -435,26 +454,30 @@
 
                 </div>
 
-                <details class="admin-promo-edit">
+                <details class="admin-promo-edit" th:open="${editPromotionId == promo.id}">
 
                     <summary class="btn btn--primary" th:text="#{admin.editPromotion}">Modifier</summary>
 
                     <form method="post"
                           th:action="@{/admin/promotions/update/{id}(id=${promo.id})}"
-                          class="admin-product-form form--light">
+                          th:with="editing=${editPromotionId == promo.id}"
+                          class="admin-product-form form--light"
+                          novalidate>
 
                         <div class="admin-product-form__grid">
 
                             <div class="form-group">
                                 <label th:for="|promo-title-${promo.id}|" th:text="#{admin.promotionTitle}">Titre</label>
                                 <input type="text" th:id="|promo-title-${promo.id}|" name="title"
-                                       th:value="${promo.title}" maxlength="150" required>
+                                       th:value="${editing} ? ${promotionEditForm.title} : ${promo.title}" maxlength="150" required>
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.title}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label th:for="|promo-discount-${promo.id}|" th:text="#{admin.promotionDiscount}">Réduction</label>
                                 <input type="number" th:id="|promo-discount-${promo.id}|" name="discountPercentage"
-                                       th:value="${promo.discountPercentage}" min="0" max="100" step="0.01">
+                                       th:value="${editing} ? ${promotionEditForm.discountPercentage} : ${promo.discountPercentage}" min="0" max="100" step="0.01">
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.discountPercentage}"></span>
                             </div>
 
                             <div class="form-group">
@@ -477,24 +500,29 @@
                                             th:selected="${promo.targetProduct != null and promo.targetProduct.id == product.id}"
                                             th:text="${product.name}">Produit</option>
                                 </select>
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.singleTarget}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label th:for="|promo-start-${promo.id}|" th:text="#{admin.promotionStart}">Début</label>
                                 <input type="date" th:id="|promo-start-${promo.id}|" name="startDate"
                                        th:value="${promo.startDate}">
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.startDate}"></span>
                             </div>
 
                             <div class="form-group">
                                 <label th:for="|promo-end-${promo.id}|" th:text="#{admin.promotionEnd}">Fin</label>
                                 <input type="date" th:id="|promo-end-${promo.id}|" name="endDate"
                                        th:value="${promo.endDate}">
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.endDate}"></span>
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.dateOrderValid}"></span>
                             </div>
 
                             <div class="form-group admin-product-form__full">
                                 <label th:for="|promo-description-${promo.id}|" th:text="#{common.description}">Description</label>
                                 <textarea th:id="|promo-description-${promo.id}|" name="description" rows="4"
-                                          th:text="${promo.description}">Description</textarea>
+                                          th:text="${editing} ? ${promotionEditForm.description} : ${promo.description}">Description</textarea>
+                                <span class="field-error" th:if="${editing}" th:errors="${promotionEditForm.description}"></span>
                             </div>
 
                             <div class="form-group">
